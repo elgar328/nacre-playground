@@ -11,8 +11,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# The convenience layer — serial (rayon-free) build for wasm; the kit's own Cargo
-# handles the getrandom js backend for this target.
+# The convenience layer — serial (rayon-free) build for wasm.
 nacre-kit = { path = "../../nacre-kit", default-features = false }
 nacre = { path = "../../nacre/crates/nacre", default-features = false }
 wasm-bindgen = "0.2"
