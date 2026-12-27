@@ -1,9 +1,10 @@
 // The export menu — the run the viewport shows, written to a file.
 //
 // One icon at the viewport's top right; it opens a small menu with one button per door, and a
-// button hands that file over — a download, or another app — and closes the menu. **The files are the kernel's**: wasm hands back
-// text (`exportStep`, `exportObj`) and this module only turns text into a download — the app
-// never touches geometry, so a better writer in the kernel reaches the file with no change here.
+// button hands that file over — a download, or another app — and closes the menu. **The files are
+// the kernel's and the kit's** (the STEP and the OBJ): wasm hands back text (`exportStep`,
+// `exportObj`) and this module only turns text into a download — the app never touches geometry, so
+// a better writer there reaches the file with no change here.
 //
 // What is written is what is shown: the kit picks the shown bodies (`rendered_bodies`), not the
 // model's live set, which also holds copies and values the display leaves out.

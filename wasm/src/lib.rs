@@ -417,11 +417,10 @@ pub fn export_obj() -> JsValue {
         let Some(session) = s.as_ref() else {
             return JsValue::NULL;
         };
-        let out = &session.out;
-        match tessellate_solids(&out.model, &out.rendered_bodies(), &TessConfig::default()) {
-            Ok(tess) => to_js(&FileOk {
+        match session.out.export_obj(&TessConfig::default()) {
+            Ok(text) => to_js(&FileOk {
                 ok: true,
-                text: tess.to_obj(&out.model),
+                text,
                 left: 0,
             }),
             Err(e) => err_js(None, format!("tessellation refused: {e:?}"), None),
