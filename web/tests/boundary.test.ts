@@ -33,7 +33,7 @@ describe("the wasm boundary", () => {
     expect(wasm.vertices_of(0)).toHaveLength(8);
   });
 
-  it("meshes a box into 12 flat-shaded triangles", () => {
+  it("meshes a box into 12 triangles, a normal at each corner", () => {
     wasm.run(cuboid, undefined);
     const mesh = wasm.mesh_of(0);
     expect(mesh.ok).toBe(true);

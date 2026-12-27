@@ -435,7 +435,7 @@ pub fn export_obj() -> JsValue {
 ///
 /// The normals come from the *surface*, not from the triangle: a facet normal is an
 /// approximation of a curved face, and the kernel knows the exact one
-/// (`props::face_normal_at`). A cylinder is therefore lit as round without a single extra
+/// (`Tessellation::corner_normals`). A cylinder is therefore lit as round without a single extra
 /// triangle, while a planar face — whose normal does not vary — is unchanged. `null` when the value is missing or not a solid;
 /// `{ ok: false, message }` when the tessellation itself refuses.
 #[wasm_bindgen]
@@ -602,9 +602,9 @@ fn edge_segments(
     out
 }
 
-/// Flat-shaded soup for one value's bodies: walk its shells' faces, collect their
-/// triangles from the shared tessellation, and give every corner its triangle's
-/// cross-product normal.
+/// The triangle soup of one value's bodies: walk its shells' faces and collect their triangles
+/// from the shared tessellation, each corner with its face's own normal
+/// (`Tessellation::corner_normals`).
 fn soup(
     model: &nacre::topo::Model,
     tess: &Tessellation,
@@ -620,43 +620,11 @@ fn soup(
                     continue;
                 };
                 for &th in tris {
-                    let tri = tess.triangles.get(th);
-                    let p: Vec<nacre::math::Point3> = tri
-                        .vertices
-                        .iter()
-                        .map(|&vh| tess.vertices.get(vh).pos)
-                        .collect();
-                    // **The surface's own normal at each corner, not the triangle's.**
-                    // A flat facet normal is an *approximation* of a curved face; the kernel
-                    // knows the exact one (a cylinder's is radial), and it costs no extra
-                    // triangles to send it — 180 facets stop reading as 180 facets. The face's
-                    // orientation is applied inside `face_normal_at`, so a bore's wall comes
-                    // back facing its axis, which is what it does.
-                    let fallback = || {
-                        // Only for a corner with no direction to name (a point on a cylinder's
-                        // axis, which the mesh does not produce). The triangle's own plane.
-                        let (a, b, c) = (p[0].as_array(), p[1].as_array(), p[2].as_array());
-                        let u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-                        let v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-                        let cross = [
-                            u[1] * v[2] - u[2] * v[1],
-                            u[2] * v[0] - u[0] * v[2],
-                            u[0] * v[1] - u[1] * v[0],
-                        ];
-                        let len = (cross[0] * cross[0] + cross[1] * cross[1] + cross[2] * cross[2])
-                            .sqrt();
-                        if len > f64::EPSILON {
-                            [cross[0] / len, cross[1] / len, cross[2] / len]
-                        } else {
-                            [0.0, 0.0, 1.0]
-                        }
-                    };
-                    for corner in &p {
-                        let n = nacre::props::face_normal_at(model, fh, *corner)
-                            .map(|v| v.as_array())
-                            .unwrap_or_else(fallback);
-                        positions.extend(corner.as_array().iter().map(|&x| x as f32));
-                        normals.extend(n.iter().map(|&x| x as f32));
+                    let corners = tess.triangles.get(th).vertices;
+                    for (vh, n) in corners.into_iter().zip(tess.corner_normals(model, th)) {
+                        let p = tess.vertices.get(vh).pos;
+                        positions.extend(p.as_array().map(|x| x as f32));
+                        normals.extend(n.as_array().map(|x| x as f32));
                     }
                 }
             }

@@ -1,5 +1,5 @@
-// The 3D viewport: flat-shaded soups in, orbitable scene out. The soups arrive
-// unindexed with per-triangle normals; materials are double-sided so triangle winding
+// The 3D viewport: triangle soups in, orbitable scene out. The soups arrive
+// unindexed, each corner with its face's normal; materials are double-sided so triangle winding
 // carries no burden (the wasm side documents the same contract).
 
 import * as THREE from "three";
