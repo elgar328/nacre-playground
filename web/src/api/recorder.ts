@@ -1220,12 +1220,9 @@ export function makeApi(rec: Recorder) {
    * axis*, and the type says only that.
    *
    * This does **not** stop a script from tilting a cylinder: `cylinder({ r, h })
-   * .rotateX(30)` says one today, and the kernel refuses it at the first boolean
-   * (measured: a 30° and a 45° drill cut from a plate both come back
-   * `CylinderGateUndecided`, the turn being off the quarters). What the narrow field buys
-   * is that there is **one** way to say a tilt, so the refusal arrives where the user wrote it — not
-   * from a field named `axis` that would quietly accept a direction. When the tilted-cylinder
-   * milestone lands it is the kernel's gate that widens; this field follows.
+   * .rotateX(30)` says one, and the kernel cuts and fuses it. What the narrow field buys is that
+   * there is **one** way to say a tilt, a turn by a stated angle, and no field named `axis` that
+   * would quietly accept a direction.
    */
   function cylinder(arg?: {
     r?: number;
